@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 기초 &amp; 영업 실무 · 교육 v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0E2336; --navy2:#173249; --navy3:#1E3E58;
+    --gold:#C99A3F; --gold-soft:#E7CF9B;
+    --paper:#F5F7FA; --card:#FFFFFF; --line:#E2E8F0;
+    --ink:#16222E; --muted:#5C6B7A;
+    --red:#B23A2E; --redbg:#F8E9E6;
+    --green:#1C7A57; --greenbg:#E5F1EB;
+    --gold-bg:#F7EFDD;
+    --serif:'Noto Serif KR',serif; --sans:'Noto Sans KR',sans-serif; --fr:'Fraunces',serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:var(--sans);background:#06121d;color:var(--ink);overflow:hidden}
+
+  /* stage */
+  #deck{position:fixed;inset:0}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(2rem,5vw,5.5rem) clamp(1.6rem,6vw,6rem);
+    opacity:0;visibility:hidden;transform:translateY(14px) scale(.995);
+    transition:opacity .5s ease,transform .5s ease,visibility .5s;overflow-y:auto}
+  .slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+  .slide.light{background:var(--paper)}
+  .slide.dark{background:var(--navy);color:#fff}
+  .slide.dark::before{content:"";position:absolute;width:46vmax;height:46vmax;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,var(--navy3),transparent 62%);top:-16vmax;right:-12vmax;opacity:.7}
+  .slide.dark::after{content:"";position:absolute;width:34vmax;height:34vmax;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,#13283b,transparent 64%);bottom:-14vmax;left:-10vmax}
+  .light::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:46px 46px;opacity:.35;mask-image:radial-gradient(circle at 80% 10%,#000,transparent 70%)}
+  .inner{position:relative;z-index:3;width:100%;max-width:1180px;margin:0 auto}
+
+  /* headers */
+  .kicker{font-size:.78rem;letter-spacing:.28em;font-weight:700;color:var(--gold);text-transform:uppercase;margin-bottom:.5rem}
+  h1{font-family:var(--serif);font-weight:700;line-height:1.12}
+  h2{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:clamp(1.5rem,3.3vw,2.5rem);line-height:1.18;margin-bottom:1.3rem}
+  .dark h2{color:#fff}
+  .lead{font-size:clamp(.95rem,1.5vw,1.1rem);color:var(--muted);margin:-.6rem 0 1.4rem;line-height:1.6}
+  .tag{font-family:var(--fr);font-style:italic;color:var(--gold-soft)}
+
+  /* cover */
+  .cover h1{font-size:clamp(2.6rem,7vw,5rem);color:#fff;margin:.6rem 0 1rem}
+  .cover .sub{font-size:clamp(1rem,2vw,1.35rem);color:#C6D5E6;max-width:40ch}
+  .rule{width:84px;height:3px;background:var(--gold);margin:1.6rem 0}
+  .cover .quote{font-family:var(--fr);font-style:italic;color:#9FB4CA;font-size:clamp(.95rem,1.6vw,1.15rem);max-width:48ch}
+  .badge{display:inline-flex;align-items:center;gap:.6rem;font-size:.82rem;font-weight:700;letter-spacing:.06em;
+    color:var(--navy);background:var(--gold);padding:.45rem .9rem;border-radius:999px}
+  .v2chip{display:inline-block;margin-left:.6rem;font-family:var(--fr);font-style:italic;background:#fff;color:var(--navy);
+    padding:.15rem .7rem;border-radius:999px;font-size:.9rem;vertical-align:middle}
+
+  /* section divider */
+  .divider .pnum{font-family:var(--fr);font-style:italic;font-size:clamp(5rem,18vw,13rem);color:#16314c;line-height:.8;position:absolute;right:2vw;bottom:-2vw;z-index:2}
+  .divider .kicker{color:var(--gold)}
+  .divider h1{font-size:clamp(2rem,5vw,3.4rem);color:#fff;margin:.4rem 0 .8rem}
+  .divider .sub{color:#AFC2D6;font-size:clamp(.95rem,1.7vw,1.15rem);max-width:46ch}
+
+  /* grids & cards */
+  .grid{display:grid;gap:1rem}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;
+    box-shadow:0 10px 24px rgba(14,35,54,.06);position:relative;overflow:hidden}
+  .card .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-size:1.1rem;margin-bottom:.6rem}
+  .card h3{font-size:1.05rem;color:var(--navy);margin-bottom:.3rem}
+  .card p{font-size:.9rem;color:var(--muted);line-height:1.55}
+  .card .num{position:absolute;top:.7rem;right:1rem;font-family:var(--fr);font-style:italic;color:var(--line);font-size:1.8rem}
+  .accentL{border-left:4px solid var(--gold)}
+
+  .band{background:var(--navy);color:#fff;border-radius:12px;padding:1rem 1.25rem;font-size:1rem;line-height:1.5}
+  .band b{color:var(--gold)}
+  .note{background:var(--redbg);border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:.85rem 1.1rem;font-size:.9rem;line-height:1.55}
+  .note b{color:var(--red)}
+  .goldbox{background:var(--gold-bg);border:1px solid var(--gold);border-radius:12px;padding:1rem 1.15rem}
+  .goldbox h3{color:#9a7320;font-size:1rem;margin-bottom:.4rem}
+
+  /* comparison */
+  table.cmp{width:100%;border-collapse:separate;border-spacing:0 .45rem}
+  table.cmp td{padding:.7rem .9rem;vertical-align:middle;font-size:.92rem;line-height:1.45}
+  .cmp .q{background:var(--navy);color:#fff;font-weight:700;border-radius:10px 0 0 10px;width:26%}
+  .cmp .bad{background:var(--redbg);color:var(--red);font-style:italic}
+  .cmp .good{background:var(--greenbg);color:var(--ink);border-radius:0 10px 10px 0}
+  .cmp thead td{background:transparent;font-weight:700;padding-bottom:.1rem}
+  .hbad{color:var(--red)} .hgood{color:var(--green)}
+
+  /* stat */
+  .stat{font-family:var(--fr);font-style:italic;font-weight:500;color:var(--navy);font-size:clamp(2.6rem,7vw,4.4rem);line-height:1}
+  .dark .stat{color:#fff}
+
+  /* candle mini */
+  .candles{display:flex;align-items:flex-end;gap:10px;height:120px}
+  .candles{justify-content:center;padding:6px 0}
+  .cw{position:relative;width:18px;height:100%}
+  .cw .wick{position:absolute;left:50%;width:2px;transform:translateX(-50%);background:#7c8a98}
+  .cw .body{position:absolute;left:0;width:100%;border-radius:2px}
+  .up .body{background:var(--red)} .down .body{background:#2a6fb0}
+
+  /* calculator */
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:760px){.calc{grid-template-columns:1fr}}
+  .calc .pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;box-shadow:0 10px 24px rgba(14,35,54,.06)}
+  .calc h3{color:var(--navy);font-size:1.05rem;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.45rem 0}
+  .field label{font-size:.85rem;color:var(--muted)}
+  .field input{width:55%;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px;font-family:var(--sans);font-size:.95rem;text-align:right}
+  .field input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+  .result{margin-top:.8rem;padding:.7rem .9rem;background:var(--navy);color:#fff;border-radius:10px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+  .result .big{font-family:var(--fr);font-style:italic;font-size:1.5rem;color:var(--gold-soft)}
+  .result.pos .big{color:#7be3b0}.result.neg .big{color:#ff9a8f}
+
+  /* glossary */
+  .terms{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem}
+  .term{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:500;
+    padding:.4rem .8rem;border-radius:999px;font-size:.88rem;transition:.18s}
+  .term:hover{border-color:var(--gold)}
+  .term.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #def{min-height:74px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);
+    border-radius:0 12px 12px 0;padding:1rem 1.2rem}
+  #def .t{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:1.1rem;margin-bottom:.25rem}
+  #def .d{font-size:.95rem;color:var(--ink);line-height:1.55}
+
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding-left:1.2rem;margin:.35rem 0;font-size:.92rem;line-height:1.5;color:var(--ink)}
+  ul.clean li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .dark ul.clean li{color:#D5E0EC}
+
+  /* chrome */
+  #bar{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:50;transition:width .4s ease}
+  #ctr{position:fixed;bottom:18px;right:22px;z-index:50;font-size:.8rem;color:#fff;mix-blend-mode:difference;font-family:var(--fr);font-style:italic}
+  .nav{position:fixed;bottom:14px;left:22px;z-index:50;display:flex;gap:.5rem}
+  .nav button{width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;
+    cursor:pointer;font-size:1.1rem;backdrop-filter:blur(4px);transition:.15s;mix-blend-mode:difference}
+  .nav button:hover{background:var(--gold);color:var(--navy);mix-blend-mode:normal}
+  .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;font-size:.72rem;color:#8aa;opacity:.7;mix-blend-mode:difference}
+  @media(max-width:760px){.hint{display:none}}
+
+  .reveal>*{opacity:0;transform:translateY(12px);animation:rise .6s ease forwards}
+  .active .reveal>*{animation-play-state:running}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .reveal>*:nth-child(1){animation-delay:.05s}.reveal>*:nth-child(2){animation-delay:.13s}
+  .reveal>*:nth-child(3){animation-delay:.21s}.reveal>*:nth-child(4){animation-delay:.29s}
+  .reveal>*:nth-child(5){animation-delay:.37s}.reveal>*:nth-child(6){animation-delay:.45s}
+  small.src{display:block;margin-top:.8rem;color:var(--muted);font-size:.76rem}
+  .dark small.src{color:#8ea4b8}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck"></div>
+<div class="nav"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div>
+<div id="ctr"></div>
+<div class="hint">← → 또는 화면 버튼으로 이동</div>
+
+<script>
+const S = [];
+
+/* 1 COVER */
+S.push(`<section class="slide dark cover"><div class="inner reveal">
+  <span class="badge">◆ 투자자문사 신입 영업직원 교육</span>
+  <h1>주식 기초 &amp; 영업 실무<span class="v2chip">버전 2 · 확장판</span></h1>
+  <p class="sub">주식을 처음 접하는 영업직원을 위한 — 개념·기업분석·차트·시장·고객 응대 통합 과정</p>
+  <div class="rule"></div>
+  <p class="quote">“우리는 예측·약속을 파는 사람이 아니라, 근거와 위험을 설명하는 사람입니다.”</p>
+</div></section>`);
+
+/* 2 AGENDA */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">Agenda</div><h2>오늘 다룰 내용 — 4개 파트</h2>
+  <div class="grid g2">
+    ${[
+      ['1','주식의 기초','정의·종류·시장구조·주문·지표·계산기'],
+      ['2','기업과 차트 읽기','재무제표·차트·수급·배당/권리·ETF·세금'],
+      ['3','시장과 투자 원칙','지수·현재국면·테마·분산투자·투자심리'],
+      ['4','컴플라이언스 & 응대','6대 원칙·금지선·고객 FAQ·황금률']
+    ].map(x=>`<div class="card accentL"><span class="num">${x[0]}</span>
+      <h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}
+  </div>
+  <small class="src">버전 1(PPT)의 핵심을 포함하고, 기업분석·차트·상품·세금·투자심리 모듈을 새로 추가했습니다.</small>
+</div></section>`);
+
+/* PART 1 divider */
+S.push(`<section class="slide dark divider"><div class="inner reveal">
+  <div class="kicker">Part 1</div><h1>주식의 기초</h1>
+  <p class="sub">회사를 쪼갠 소유권 · 종류 · 시장과 주문의 실제 · 가치를 보는 지표</p>
+  <div class="pnum">01</div></div></section>`);
+
+/* 3 주식이란 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">개념</div><h2>주식 = 회사를 잘게 쪼갠 소유권</h2>
+  <div class="band">회사가 자금을 모으려고 회사를 여러 조각으로 나눠 판다. <b>그 한 조각이 ‘주식’, 산 사람이 ‘주주’.</b></div>
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card"><div class="ic">📈</div><h3>시세차익</h3><p>산 가격보다 오르면 차익. 대부분의 개인이 노리는 부분.</p></div>
+    <div class="card"><div class="ic">🪙</div><h3>배당</h3><p>회사 이익의 일부를 주주에게 환원. 모든 회사가 주지는 않음.</p></div>
+    <div class="card"><div class="ic">🗳️</div><h3>의결권</h3><p>주주총회에서 회사 중요사항에 한 표를 행사.</p></div>
+  </div>
+  <div class="note" style="margin-top:1rem"><b>핵심</b> 주식은 예금이 아니다. 원금이 보장되지 않는 소유권이며, 이 점이 모든 영업 규제의 출발점이다.</div>
+</div></section>`);
+
+/* 4 보통주 vs 우선주 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">주식의 종류 · 신규</div><h2>보통주 vs 우선주</h2>
+  <div class="grid g2">
+    <div class="card accentL"><h3>보통주</h3>
+      <ul class="clean"><li>의결권 있음 (경영 참여)</li><li>가장 일반적으로 거래되는 주식</li><li>배당은 우선주보다 후순위</li></ul></div>
+    <div class="card accentL"><h3>우선주</h3>
+      <ul class="clean"><li>의결권 없음 (대신 배당 우선)</li><li>보통주보다 배당이 다소 높은 경우가 많음</li><li>보통 종목명 끝에 ‘우’ (예: 삼성전자우)</li></ul></div>
+  </div>
+  <div class="goldbox" style="margin-top:1rem"><h3>영업 포인트</h3>
+  같은 회사라도 우선주가 보통주보다 낮은 가격에 거래되는 경우가 많다. 고객이 “왜 가격이 다르냐”고 물으면 <b>의결권·배당 구조의 차이</b>로 설명한다.</div>
+</div></section>`);
+
+/* 5 시장 구조 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">시장 구조</div><h2>어디서 · 누구를 통해 거래되나</h2>
+  <div class="band" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:center">
+    <span style="background:var(--navy2);padding:.5rem 1.1rem;border-radius:8px">투자자</span><b>→</b>
+    <span style="background:var(--navy2);padding:.5rem 1.1rem;border-radius:8px">증권사 (중개)</span><b>→</b>
+    <span style="background:var(--navy2);padding:.5rem 1.1rem;border-radius:8px">거래소 (KRX)</span>
+    <span style="width:100%;text-align:center;font-size:.85rem;color:#b9c8d8;font-style:italic">체결일 기준 T+2 (영업일 2일 뒤) 결제</span>
+  </div>
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card"><h3>코스피</h3><p>대형·전통 우량기업 중심. 변동성 상대적으로 낮음.</p></div>
+    <div class="card"><h3>코스닥</h3><p>기술·성장·중소기업 중심. 변동성 더 큼.</p></div>
+    <div class="card" style="background:var(--gold-bg);border-color:var(--gold)"><h3 style="color:#9a7320">우리 = 투자자문사</h3><p style="color:#5a4a25">매매 체결처가 아니라 자문·권유 제공처. ‘사라/팔라’에 법적 책임.</p></div>
+  </div>
+</div></section>`);
+
+/* 6 주문·호가 (NEW expanded) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">매매의 실제 · 신규</div><h2>주문 방법과 호가</h2>
+  <div class="grid g2">
+    <div class="card accentL"><h3>시장가 주문</h3><p>가격을 지정하지 않고 <b>지금 즉시</b> 체결. 빠르지만 체결 가격이 불확실(급변동 시 불리할 수 있음).</p></div>
+    <div class="card accentL"><h3>지정가 주문</h3><p>원하는 가격을 지정. 그 가격에 도달해야 체결되며 <b>체결을 보장하지 않음</b>.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>호가 단위</h3><p>가격대별 최소 변동폭이 정해져 있음(가격이 높을수록 단위도 큼).</p></div>
+    <div class="card"><h3>상·하한가</h3><p>한국 주식은 하루 <b>±30%</b>로 가격 변동 제한.</p></div>
+  </div>
+  <small class="src">개장·마감 동시호가, 단일가 등 세부 규칙은 거래소 규정 기준으로 안내.</small>
+</div></section>`);
+
+/* 7 지표 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">가치를 보는 눈</div><h2>핵심 지표 6가지</h2>
+  <div class="grid g3">
+    ${[
+      ['시가총액','주가 × 주식 수 = 회사 몸값'],
+      ['EPS','주당순이익 — 1주가 번 돈'],
+      ['PER','주가÷EPS — 이익 대비 비싼가/싼가'],
+      ['PBR','주가÷주당순자산 — 자산 대비 수준'],
+      ['배당수익률','배당금÷주가 — 받는 배당 비율'],
+      ['ROE','자기자본이익률 — 돈을 얼마나 잘 버나']
+    ].map(x=>`<div class="card accentL"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+  </div>
+  <div class="note" style="margin-top:1rem"><b>주의</b> ‘싸다 = 오른다’가 아니다. PER·PBR이 낮은 데는 이유가 있을 수 있다.</div>
+</div></section>`);
+
+/* 8 계산기 (INTERACTIVE) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">직접 해보기 · 인터랙티브</div><h2>지표 계산기</h2>
+  <div class="calc">
+    <div class="pane"><h3>① PER 계산</h3>
+      <div class="field"><label>주가 (원)</label><input id="p1" type="number" value="80000"></div>
+      <div class="field"><label>EPS / 주당순이익 (원)</label><input id="p2" type="number" value="4000"></div>
+      <div class="result"><span>PER (배)</span><span class="big" id="r1">—</span></div>
+      <small class="src" style="margin-top:.5rem">PER이 높을수록 미래 기대가 크거나 고평가일 수 있음.</small>
+    </div>
+    <div class="pane"><h3>② 수익률 계산</h3>
+      <div class="field"><label>평단가 (원)</label><input id="q1" type="number" value="50000"></div>
+      <div class="field"><label>현재가 (원)</label><input id="q2" type="number" value="44000"></div>
+      <div class="result" id="r2box"><span>수익률</span><span class="big" id="r2">—</span></div>
+      <small class="src" style="margin-top:.5rem">손실 구간은 빨강, 수익 구간은 초록으로 표시됩니다.</small>
+    </div>
+  </div>
+  <div class="note" style="margin-top:1rem"><b>영업 포인트</b> 계산은 도구일 뿐, 미래 가격을 예측하지 않는다. 고객에게 수치를 보여줄 때도 ‘전망’과 ‘보장’을 구분해 설명한다.</div>
+</div></section>`);
+
+/* PART 2 divider */
+S.push(`<section class="slide dark divider"><div class="inner reveal">
+  <div class="kicker">Part 2</div><h1>기업과 차트 읽기</h1>
+  <p class="sub">재무제표 · 캔들/이평/거래량 · 수급 · 배당과 권리 · ETF·공모주 · 세금</p>
+  <div class="pnum">02</div></div></section>`);
+
+/* 9 재무제표 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">기업 분석 · 신규</div><h2>재무제표 3종 — 기업의 건강검진</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ic">🧾</div><h3>손익계산서</h3><p>얼마 벌었나. <b>매출 → 영업이익 → 순이익</b>의 흐름.</p></div>
+    <div class="card"><div class="ic">⚖️</div><h3>재무상태표</h3><p>무엇을 가졌나. <b>자산 = 부채 + 자본</b>. 빚 비중(부채비율) 확인.</p></div>
+    <div class="card"><div class="ic">💧</div><h3>현금흐름표</h3><p>현금이 실제로 도나. 영업·투자·재무 활동으로 구분.</p></div>
+  </div>
+  <div class="goldbox" style="margin-top:1rem"><h3>한 줄 직관</h3>“이익은 의견에 가깝고, 현금은 사실에 가깝다.” 이익이 나도 현금흐름이 나쁘면 의심해 볼 신호.</div>
+</div></section>`);
+
+/* 10 차트 기초 (NEW, candle visual) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">차트 읽기 · 신규</div><h2>캔들 · 이동평균선 · 거래량</h2>
+  <div class="grid g2">
+    <div class="card"><div class="candles" id="cd"></div>
+      <p style="margin-top:.6rem"><b style="color:var(--red)">양봉</b>(오름) · <b style="color:#2a6fb0">음봉</b>(내림). 하나의 캔들에 시가·종가·고가·저가가 담긴다.</p></div>
+    <div class="card">
+      <ul class="clean">
+        <li><b>캔들</b> — 일정 기간의 가격 움직임을 한 칸으로 표현</li>
+        <li><b>이동평균선</b> — 일정 기간 평균가를 이은 선, 추세 파악</li>
+        <li><b>거래량</b> — 매매 에너지. 가격과 함께 봐야 의미</li>
+      </ul>
+      <div class="note" style="margin-top:.6rem"><b>주의</b> 차트는 ‘보조지표’일 뿐 미래를 예측하지 않는다.</div>
+    </div>
+  </div>
+</div></section>`);
+
+/* 11 분석렌즈 + 수급 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">판단의 도구</div><h2>두 개의 렌즈와 ‘수급’</h2>
+  <div class="grid g2">
+    <div class="card accentL"><h3>기본적 분석</h3><p>회사 자체를 본다 — 실적·성장성·밸류에이션. “좋은 회사인가?”</p></div>
+    <div class="card accentL"><h3>기술적 분석</h3><p>가격·거래량 차트의 흐름을 본다. “지금이 타이밍인가?”</p></div>
+  </div>
+  <div class="band" style="margin-top:1rem"><b>수급 — 누가 사고파나:</b> 외국인 · 기관 · 개인.
+    외국인·기관의 지속 순매수는 강세 신호로 해석되나 <b>절대 법칙이 아니다.</b> 단정은 ‘부당권유’가 될 수 있다.</div>
+</div></section>`);
+
+/* 12 배당·권리 이벤트 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">주주 이벤트 · 신규</div><h2>배당과 권리 이벤트</h2>
+  <div class="grid g2">
+    <div class="card"><h3>배당락</h3><p>배당 받을 권리가 사라지는 날 주가가 그만큼 조정되는 현상.</p></div>
+    <div class="card"><h3>유상증자</h3><p>신주를 발행해 자금 조달. 주식 수↑ → 기존 주주 지분 희석 부담.</p></div>
+    <div class="card"><h3>무상증자</h3><p>잉여금을 자본 전입해 주식을 무상 지급. 주식 수↑·주당가치 조정.</p></div>
+    <div class="card"><h3>액면분할 / 자사주</h3><p>액면분할=주식을 쪼개 거래 활성화. 자사주 매입·소각=주주환원.</p></div>
+  </div>
+  <small class="src">증자·배당 일정은 ‘공시’로 확인. 고객 안내 시 일정·기준일을 정확히 전달.</small>
+</div></section>`);
+
+/* 13 ETF·펀드·공모주 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">상품 확장 · 신규</div><h2>ETF · 펀드 · 공모주</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ic">🧺</div><h3>ETF</h3><p>지수·테마를 한 번에 담아 거래소에서 주식처럼 사고파는 <b>분산투자</b> 상품.</p></div>
+    <div class="card"><div class="ic">🤝</div><h3>펀드</h3><p>전문가가 운용하는 <b>간접투자</b>. 운용보수·수수료 구조 확인.</p></div>
+    <div class="card"><div class="ic">🆕</div><h3>공모주 (IPO)</h3><p>신규 상장 기업의 청약. 상장 후 변동성이 클 수 있음.</p></div>
+  </div>
+  <div class="goldbox" style="margin-top:1rem"><h3>왜 중요한가</h3>개별 종목이 부담스러운 고객에게 ETF·펀드는 분산 대안이 된다. 단, 상품마다 비용·위험이 다르므로 <b>설명의무</b>가 똑같이 적용된다.</div>
+</div></section>`);
+
+/* 14 세금 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">세금 기초 · 신규</div><h2>주식과 세금 — 3가지 갈래</h2>
+  <div class="grid g3">
+    <div class="card"><h3>증권거래세</h3><p>주식을 <b>팔 때</b> 부과(매도금액 기준).</p></div>
+    <div class="card"><h3>배당소득세</h3><p>배당을 받을 때 원천징수(국내 통상 15.4%). 금융소득 규모에 따라 종합과세 대상이 될 수 있음.</p></div>
+    <div class="card"><h3>양도차익 과세</h3><p>매매 차익에 대한 과세. 대상·요건·세율은 제도 변화가 큰 영역.</p></div>
+  </div>
+  <div class="note" style="margin-top:1rem"><b>반드시</b> 세법은 자주 개정된다. 구체적 세율·요건(금융투자소득세 등 포함)은 <b>현행 세법과 세무 전문가</b> 기준으로 확인하고, 고객에게 단정적으로 안내하지 않는다.</div>
+</div></section>`);
+
+/* PART 3 divider */
+S.push(`<section class="slide dark divider"><div class="inner reveal">
+  <div class="kicker">Part 3</div><h1>시장과 투자 원칙</h1>
+  <p class="sub">지수와 변수 · 현재 국면 · 종목과 테마 · 분산투자 · 투자 심리</p>
+  <div class="pnum">03</div></div></section>`);
+
+/* 15 4대 변수 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">시장 읽기</div><h2>지수는 체온계, 시장은 4대 변수로 움직인다</h2>
+  <p class="lead">개별 종목이 ‘배’라면, 아래 4가지는 ‘바다의 조류’다.</p>
+  <div class="grid g2">
+    <div class="card accentL"><h3>금리</h3><p>내리면 돈이 주식으로(우호적), 오르면 반대. 한은·미 연준이 핵심.</p></div>
+    <div class="card accentL"><h3>환율(원/달러)</h3><p>급등(원화 약세)은 외국인 이탈 요인. 수출주엔 양면적.</p></div>
+    <div class="card accentL"><h3>글로벌 증시</h3><p>특히 미국 나스닥과 한국 증시는 같이 움직이는 경향.</p></div>
+    <div class="card accentL"><h3>외국인 수급</h3><p>외국인 대량 순매도는 단기 조정 신호로 자주 거론.</p></div>
+  </div>
+</div></section>`);
+
+/* 16 현재국면 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">현재 국면 · 2026년 6월</div><h2>사상 최고가권 — AI 슈퍼사이클이 주도</h2>
+  <div class="grid g2">
+    <div>
+      <div class="kicker" style="color:var(--muted)">코스피</div>
+      <div class="stat">8,600선</div>
+      <p class="lead" style="margin-top:.4rem">사상 최고가권 (역사적 고점 이후 구간)</p>
+      <div class="goldbox"><h3>주도 테마</h3>AI 반도체 · 조·방·원(조선·방산·원전) · 피지컬 AI·로봇 · 전력망·해저케이블</div>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--navy)">AI 슈퍼사이클 1년 상승률 <span style="font-weight:400;color:var(--muted);font-size:.85rem">(참고 2025.6→2026.5)</span></h3>
+      <div style="margin-top:1rem">
+        <div style="display:flex;align-items:center;gap:.6rem;margin:.5rem 0"><span style="width:88px">삼성전자</span>
+          <div style="flex:1;background:var(--line);border-radius:6px"><div style="width:44%;background:var(--navy);height:26px;border-radius:6px"></div></div><b>+436%</b></div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin:.5rem 0"><span style="width:88px">SK하이닉스</span>
+          <div style="flex:1;background:var(--line);border-radius:6px"><div style="width:100%;background:var(--gold);height:26px;border-radius:6px"></div></div><b>+1,000%</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:1rem"><b>교육 포인트</b> ‘오를 것’이 아니라 ‘많이 올랐으니 변동성·되돌림 위험도 크다’는 균형 시각으로. 지수·테마는 빠르게 바뀌므로 교육 시점 최신치를 재확인.</div>
+</div></section>`);
+
+/* 17 종목·테마 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">종목과 테마</div><h2>종목 분류 — 그리고 가장 위험한 ‘테마주’</h2>
+  <div class="grid g2">
+    <div>
+      <div class="card" style="margin-bottom:.7rem"><h3>대형 / 중소형</h3><p>대형=안정·변동성↓ / 중소형=변동성↑</p></div>
+      <div class="card" style="margin-bottom:.7rem"><h3>성장 / 가치</h3><p>성장=미래 기대(PER↑) / 가치=현재 저평가</p></div>
+      <div class="card"><h3>경기민감 / 방어</h3><p>반도체·조선=민감 / 통신·전력=방어</p></div>
+    </div>
+    <div class="card" style="background:var(--redbg);border-color:var(--red)">
+      <div class="ic" style="background:var(--red)">⚠️</div>
+      <h3 style="color:var(--red)">테마주 — 가장 조심할 영역</h3>
+      <ul class="clean" style="margin:.4rem 0">
+        <li>① 실적보다 ‘기대’로 오른다</li>
+        <li>② 변동성 극단적 (하루 ±20~30%)</li>
+        <li>③ 기대가 식으면 급락</li></ul>
+      <p style="color:var(--red);font-style:italic;font-size:.85rem">실제 예: 한 부품주가 1년 새 약 10배 급등 후 정점 부근에서 하루 −17% 급락.</p>
+    </div>
+  </div>
+</div></section>`);
+
+/* 18 분산투자 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">리스크 관리 · 신규</div><h2>분산투자와 비중 관리</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ic">🧺</div><h3>분산</h3><p>‘계란을 한 바구니에’ 금지. 종목·섹터·자산을 나눈다.</p></div>
+    <div class="card"><div class="ic">📊</div><h3>비중</h3><p>한 종목 비중이 크면 그 종목 변동이 전체를 흔든다.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h3>위험감내도</h3><p>감당 가능한 손실 범위 안에서. 고객마다 다르다.</p></div>
+  </div>
+  <div class="band" style="margin-top:1rem">변동성이 큰 테마·중소형주에 비중을 몰면 체감 위험은 일반 종목의 몇 배가 된다.
+  <b>분산과 비중관리는 ‘적합성 원칙’과 직접 연결</b>된다.</div>
+</div></section>`);
+
+/* 19 투자심리 (NEW) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">행동재무학 · 신규</div><h2>투자 심리 — 고객이 빠지기 쉬운 함정</h2>
+  <div class="grid g2">
+    <div class="card"><h3>FOMO</h3><p>‘놓칠까 봐’ 뒤늦게 추격 매수 → 고점 매수 위험.</p></div>
+    <div class="card"><h3>손실회피</h3><p>같은 크기라도 손실의 고통이 이익의 기쁨보다 크게 느껴진다.</p></div>
+    <div class="card"><h3>처분효과</h3><p>오른 건 빨리 팔고, 빠진 건 오래 붙드는 비대칭 행동.</p></div>
+    <div class="card"><h3>군집·확증편향</h3><p>‘남들 다 산다’에 휩쓸리고, 보고 싶은 정보만 본다.</p></div>
+  </div>
+  <div class="note" style="margin-top:1rem"><b>영업 윤리</b> 이런 심리를 <b>부추기는 권유</b>(“지금 아니면 늦어요”)는 부당권유에 가깝다. 우리는 편향을 자극하지 않고, 사실과 위험을 제시한다.</div>
+</div></section>`);
+
+/* PART 4 divider */
+S.push(`<section class="slide dark divider"><div class="inner reveal">
+  <div class="kicker">Part 4</div><h1>컴플라이언스 &amp; 고객 응대</h1>
+  <p class="sub">영업직원의 생명선 — 무엇을 하면 안 되는가</p>
+  <div class="pnum">04</div></div></section>`);
+
+/* 20 6대 원칙 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">금융소비자보호법</div><h2>반드시 지켜야 할 6대 판매원칙</h2>
+  <div class="grid g3">
+    ${[
+      ['1','적합성 원칙','고객 상황 파악 후, 안 맞는 상품은 권유 안 함'],
+      ['2','적정성 원칙','고객이 먼저 찾는 위험상품도 부적정하면 고지'],
+      ['3','설명의무','내용·위험·비용을 이해하도록 설명·확인'],
+      ['4','불공정영업 금지','우월적 지위로 강요·끼워팔기 금지'],
+      ['5','부당권유 금지','단정·거짓·왜곡·불초청 권유 금지'],
+      ['6','광고규제','수익률 과장·위험 누락 광고 금지']
+    ].map(x=>`<div class="card"><span class="num">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}
+  </div>
+</div></section>`);
+
+/* 21 금지선 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">자본시장법</div><h2>한 번이라도 어기면 안 되는 ‘절대 금지선’</h2>
+  <div class="grid g2">
+    ${[
+      ['손실보전 · 이익보장','“손실 메워드린다 / ○○% 보장” → 명백한 위법'],
+      ['선행매매','고객에게 권유하기 전에 내가 먼저 매매'],
+      ['과당매매','수수료 목적의 과도한 매매 유도'],
+      ['미공개정보 이용','내부정보로 매매 → 형사처벌 대상']
+    ].map(x=>`<div class="card" style="background:var(--redbg);border-color:#e3b7b0;border-left:4px solid var(--red)">
+      <h3 style="color:var(--red)">${x[0]}</h3><p style="color:var(--ink)">${x[1]}</p></div>`).join('')}
+  </div>
+  <div class="band" style="margin-top:1rem"><b>전제</b> 투자권유·자문은 자격(투자권유자문인력 등) 보유와 협회 등록이 필요하며, 모든 권유는 회사 준법감시 절차를 따른다.</div>
+</div></section>`);
+
+/* 22 FAQ */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">실전 응대</div><h2>고객 단골 질문 — ❌ 금지 답 vs ✅ 올바른 답</h2>
+  <table class="cmp"><thead><tr><td></td><td class="hbad">❌ 하면 안 되는 답</td><td class="hgood">✅ 올바른 응대</td></tr></thead><tbody>
+    ${[
+      ['“이거 오를까요?”','“무조건 오릅니다”','“단정할 수 없습니다. 근거와 위험은 이렇습니다…”'],
+      ['“얼마까지 가요?”','“○○원 갑니다”','“증권사 목표가 범위는 ○○~○○원, 보장은 아닙니다”'],
+      ['“손실 나면요?”','“제가 책임집니다”','“원금 비보장입니다. 감당 범위에서 분산이 원칙”'],
+      ['“삼성전자 안전하죠?”','“대형주라 안전”','“변동성이 낮을 뿐, ‘안전’이라 말하지 않습니다”'],
+      ['“보장상품 없어요?”','“연 ○○% 보장”','“보장하는 투자상품은 없고, 그 권유 자체가 위법”']
+    ].map(r=>`<tr><td class="q">${r[0]}</td><td class="bad">${r[1]}</td><td class="good">${r[2]}</td></tr>`).join('')}
+  </tbody></table>
+</div></section>`);
+
+/* 23 황금률 */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">기억할 단 3가지</div><h2>응대 황금률</h2>
+  <div class="grid g3">
+    <div class="card" style="background:var(--navy);color:#fff;border:none"><div class="ic" style="background:var(--gold);color:var(--navy)">🚫</div><h3 style="color:#fff">단정하지 않는다</h3><p style="color:#c6d5e6">“오른다·안전하다·얼마까지 간다”는 금지어</p></div>
+    <div class="card" style="background:var(--navy);color:#fff;border:none"><div class="ic" style="background:var(--gold);color:var(--navy)">🤝</div><h3 style="color:#fff">약속하지 않는다</h3><p style="color:#c6d5e6">수익보장·손실보전은 한마디라도 위법</p></div>
+    <div class="card" style="background:var(--navy);color:#fff;border:none"><div class="ic" style="background:var(--gold);color:var(--navy)">⚖️</div><h3 style="color:#fff">고객부터 파악한다</h3><p style="color:#c6d5e6">종목 얘기 전에 투자성향·자금성격 확인(적합성)</p></div>
+  </div>
+  <p style="text-align:center;margin-top:1.4rem;font-family:var(--fr);font-style:italic;font-size:1.15rem;color:var(--navy)">고객이 가장 듣고 싶어 하는 말이, 여러분이 절대 하면 안 되는 말입니다.</p>
+</div></section>`);
+
+/* 24 용어집 (INTERACTIVE) */
+S.push(`<section class="slide light"><div class="inner reveal">
+  <div class="kicker">참고 · 인터랙티브</div><h2>확장 용어집 — 눌러서 확인</h2>
+  <div class="terms" id="terms"></div>
+  <div id="def"><div class="t">용어를 선택하세요</div><div class="d">위 용어를 클릭하면 설명이 여기에 표시됩니다.</div></div>
+</div></section>`);
+
+/* 25 CLOSING */
+S.push(`<section class="slide dark"><div class="inner reveal">
+  <h1 style="font-size:clamp(1.8rem,4.4vw,2.8rem);color:#fff;margin-bottom:1.2rem">오늘의 핵심 4문장</h1>
+  ${[
+    '주식은 회사를 쪼갠, 원금이 보장되지 않는 소유권이다.',
+    '기업은 재무제표로, 가치는 PER·PBR로, 흐름은 차트·수급으로 본다.',
+    '시장은 4대 변수로 움직이고, 지금은 사상 최고가권이라 위험도 크다.',
+    '수익 약속·손실 보전·단정적 판단은 절대 금지 — 근거와 위험을 설명한다.'
+  ].map((t,i)=>`<div style="display:flex;align-items:center;gap:1rem;background:#16314c;border-radius:12px;padding:.8rem 1rem;margin-bottom:.6rem">
+    <span style="flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:700">${i+1}</span>
+    <span style="font-size:1.02rem">${t}</span></div>`).join('')}
+  <div class="rule"></div>
+  <p class="tag" style="font-size:1.1rem">좋은 영업은 듣기 좋은 말이 아니라, 오래 신뢰받는 말을 합니다.</p>
+  <small class="src">데이터(코스피 수준·상승률)는 2026년 6월 초 참고치이며 발표 시점 재확인 필요. 컴플라이언스 문구는 회사 준법감시 매뉴얼·현행 법규로 확정.</small>
+</div></section>`);
+
+document.getElementById('deck').innerHTML = S.join('');
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+  document.getElementById('ctr').textContent=(i+1)+' / '+slides.length;
+  // restart reveal animations
+  const r=slides[i].querySelector('.reveal');
+  if(r){r.querySelectorAll('*').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});}
+}
+document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('prev').onclick=()=>show(i-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(i+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}
+  if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(i+(d<0?1:-1));},{passive:true});
+show(0);
+
+/* ---------- calculator ---------- */
+function calc(){
+  const p=+document.getElementById('p1').value,e=+document.getElementById('p2').value;
+  document.getElementById('r1').textContent=(e>0)?(p/e).toFixed(1)+'배':'—';
+  const a=+document.getElementById('q1').value,c=+document.getElementById('q2').value;
+  const box=document.getElementById('r2box'),out=document.getElementById('r2');
+  if(a>0){const rate=(c-a)/a*100;out.textContent=(rate>=0?'+':'')+rate.toFixed(1)+'%';
+    box.classList.toggle('pos',rate>=0);box.classList.toggle('neg',rate<0);}
+  else{out.textContent='—';}
+}
+['p1','p2','q1','q2'].forEach(id=>document.addEventListener('input',ev=>{if(ev.target.id===id)calc();}));
+setTimeout(calc,100);
+
+/* ---------- candles ---------- */
+(function(){
+  const data=[[20,70,'up'],[45,55,'down'],[15,80,'up'],[35,60,'down'],[10,85,'up'],[40,58,'down'],[18,78,'up'],[8,90,'up']];
+  const host=document.getElementById('cd');if(!host)return;
+  data.forEach(([bottom,top,dir])=>{
+    const h=top-bottom;
+    host.insertAdjacentHTML('beforeend',
+     `<div class="cw ${dir}"><div class="wick" style="bottom:${bottom-8}%;height:${h+18}%"></div>
+      <div class="body" style="bottom:${bottom}%;height:${h}%"></div></div>`);
+  });
+})();
+
+/* ---------- glossary ---------- */
+const GL=[
+  ['시가총액','주가 × 발행주식 수. 회사 전체의 시장 가격(몸값).'],
+  ['EPS','주당순이익. 순이익을 주식 수로 나눈 값, 1주가 1년에 번 돈.'],
+  ['PER','주가÷EPS. 이익 대비 주가가 비싼지/싼지를 보는 지표.'],
+  ['PBR','주가÷주당순자산. 자산 대비 주가 수준. 1배 미만이면 자산보다 싸게 거래.'],
+  ['ROE','자기자본이익률. 가진 자본으로 얼마나 잘 버는지.'],
+  ['배당락','배당 받을 권리가 사라지며 주가가 그만큼 조정되는 것.'],
+  ['유상증자','신주를 발행해 자금을 조달. 지분 희석 부담이 따를 수 있음.'],
+  ['무상증자','잉여금을 자본 전입해 주식을 무상 지급. 주식 수↑.'],
+  ['액면분할','주식을 잘게 쪼개 유통주식 수를 늘려 거래를 활성화.'],
+  ['ETF','지수·테마를 담아 거래소에서 주식처럼 거래하는 분산투자 상품.'],
+  ['공모주(IPO)','신규 상장 기업의 청약. 상장 후 변동성이 클 수 있음.'],
+  ['시장가/지정가','즉시 체결(시장가) vs 가격 지정 후 대기(지정가).'],
+  ['상·하한가','한국 주식의 하루 가격 변동 제한(±30%).'],
+  ['수급','외국인·기관·개인의 매수/매도 동향.'],
+  ['T+2','체결 후 영업일 2일 뒤 실제 결제가 이뤄지는 것.'],
+  ['적합성 원칙','고객 상황에 맞지 않는 상품을 권유하지 않을 의무.']
+];
+(function(){
+  const wrap=document.getElementById('terms');if(!wrap)return;
+  GL.forEach(([t,d],k)=>{
+    const b=document.createElement('button');b.className='term';b.textContent=t;
+    b.onclick=()=>{document.querySelectorAll('.term').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+      document.getElementById('def').innerHTML=`<div class="t">${t}</div><div class="d">${d}</div>`;};
+    wrap.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
